@@ -5,7 +5,7 @@ import { Orbit, Twitter, Linkedin, Github, Mail } from 'lucide-react';
 import Link from 'next/link';
 
 const footerLinks = {
-  Product: ['Features', 'Govt Jobs Desk', 'Frontend Frameworks', 'Pricing', 'Integrations', 'Roadmap'],
+  Product: ['Features', 'Govt Jobs Desk', 'CM Kamal Yojana (हिंदी)', 'Frontend Frameworks', 'Pricing', 'Integrations', 'Roadmap'],
   Company: ['About', 'Founder', 'Blog', 'Careers', 'Press', 'Partners'],
   Resources: ['Documentation', 'Help Center', 'Community', 'Templates', 'Contact Us'],
   Legal: ['Privacy', 'Terms', 'Security', 'Cookies', 'Disclaimer'],
@@ -72,6 +72,7 @@ export function Footer() {
                   const href = 
                     link === 'Features' ? '/features' : 
                     link === 'Govt Jobs Desk' ? '/gov' : 
+                    link === 'CM Kamal Yojana (हिंदी)' ? '/cm-kamal-yojana' :
                     link === 'Frontend Frameworks' ? '/frontend-frameworks' :
                     link === 'Pricing' ? '/pricing' : 
                     link === 'Integrations' ? '/integrations' : 

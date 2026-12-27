@@ -22,6 +22,7 @@ module.exports = {
 
     // ── Static high-priority landing pages ──
     paths.push(await config.transform(config, '/frontend-frameworks'));
+    paths.push(await config.transform(config, '/cm-kamal-yojana'));
     paths.push(await config.transform(config, '/gov'));
     paths.push(await config.transform(config, '/gov/jobs'));
     paths.push(await config.transform(config, '/contact'));
@@ -46,6 +47,9 @@ module.exports = {
   // in Next.js App Router via app/gov-sitemap/sitemap.ts
   // It is auto-referenced by Next.js as a sub-sitemap at /gov-sitemap.xml
   robotsTxtOptions: {
+    additionalSitemaps: [
+      'https://hireorbitai.in/gov-sitemap.xml',
+    ],
     policies: [
       {
         userAgent: 'Mediapartners-Google',

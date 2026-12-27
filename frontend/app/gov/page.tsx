@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { unstable_noStore as noStore } from 'next/cache';
 import { Navigation } from "@/components/home/Navigation";
 import { Footer } from "@/components/home/Footer";
 import { GovHubListing } from "@/components/gov/GovHubListing";
 import { fetchGovNotifications } from "@/lib/gov-listing-data";
 import { BREAKING_TICKER_ITEMS } from "@/lib/gov-jobs-data";
-import { ShieldCheck, Radio } from 'lucide-react';
+import { ShieldCheck, Radio, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: "Government Jobs, Admit Cards & Results 2026 | HireOrbitAI Gov Desk",
@@ -94,6 +95,28 @@ export default async function GovJobsPage() {
                 <div className="text-zinc-500">Official Portal Verified</div>
               </div>
             </div>
+          </div>
+
+          {/* Featured UP Scheme Guide (Hindi) */}
+          <div className="mt-6 mb-2">
+            <Link
+              href="/cm-kamal-yojana"
+              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 hover:bg-emerald-950/35 px-4 sm:px-5 py-3.5 transition"
+            >
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-400/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 shrink-0">
+                  हिंदी गाइड
+                </span>
+                <p className="text-xs sm:text-sm text-zinc-100 leading-relaxed truncate">
+                  <strong>सीएम कमल योजना 2026 (UP):</strong> ₹20,000 अनुदान, पात्रता, 16 व्यवसाय क्षेत्र व आधिकारिक लिंक{" "}
+                  <span className="text-emerald-300 font-semibold">cmkamal.up.gov.in</span>
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 group-hover:translate-x-1 transition-transform shrink-0">
+                पूरी जानकारी पढ़ें
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </Link>
           </div>
 
           {/* Interactive hub (lead story + tabs + filters + grid) — client component */}

@@ -20,3 +20,4 @@ Host: https://hireorbitai.in
 
 # Sitemaps
 Sitemap: https://hireorbitai.in/sitemap.xml
+Sitemap: https://hireorbitai.in/gov-sitemap.xml
