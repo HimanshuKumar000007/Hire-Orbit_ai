@@ -37,25 +37,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
     });
 
-    // Fetch all slugs for notices published after August 2026
-    const { data, error } = await supabase
-      .from("gov_notifications")
-      .select("slug, type, created_at")
-      .gte("created_at", "2026-08-01T00:00:00.000Z")
-      .not("slug", "is", null)
-      .order("created_at", { ascending: false })
-      .limit(5000);
+    // Paginate through all notices published after August 2026
+    // (Supabase/PostgREST defaults to a 1,000-row cap per request even with .limit(5000))
+    const PAGE_SIZE = 1000;
+    const MAX_PAGES = 5;
+    const allRows: Array<{ slug: string | null; type: string | null; created_at: string | null }> = [];
 
-    if (error) {
-      console.error("[gov-sitemap] Supabase error:", error.message);
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const from = page * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+      const { data, error } = await supabase
+        .from("gov_notifications")
+        .select("slug, type, created_at")
+        .gte("created_at", "2026-08-01T00:00:00.000Z")
+        .not("slug", "is", null)
+        .order("created_at", { ascending: false })
+        .range(from, to);
+
+      if (error) {
+        console.error("[gov-sitemap] Supabase error:", error.message);
+        break;
+      }
+
+      if (!data || data.length === 0) break;
+      allRows.push(...data);
+      if (data.length < PAGE_SIZE) break;
+    }
+
+    if (allRows.length === 0) {
       return [];
     }
 
-    if (!data || data.length === 0) {
-      return [];
-    }
-
-    return data.map((row) => ({
+    return allRows.map((row) => ({
       url: `${BASE_URL}/gov/${row.slug}`,
       lastModified: row.created_at ? new Date(row.created_at) : new Date(),
       changeFrequency: "daily" as const,

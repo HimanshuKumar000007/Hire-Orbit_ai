@@ -596,6 +596,134 @@ function classifyNotice(title: string, desc: string): {
   return { type: "other", badgeStatus: "Gazette Notice", badgeColor: "emerald", isRecruitment: false };
 }
 
+// ─── TITLE / DEDUPE HELPERS ────────────────────────────────────────────────
+const DEDUPE_STOP_WORDS = new Set([
+  "the", "and", "for", "with", "from", "that", "this", "into", "over", "after",
+  "before", "near", "ends", "end", "today", "tomorrow", "now", "here", "how",
+  "check", "view", "click", "direct", "link", "official", "website", "portal",
+  "out", "released", "declared", "announced", "available", "live", "active",
+  "latest", "new", "update", "updates", "breaking", "alert", "news", "details",
+  "download", "pdf", "list", "merit", "score", "scorecard", "apply", "online",
+  "form", "registration", "application", "notification", "recruitment", "bharti",
+  "vacancy", "vacancies", "post", "posts", "seat", "seats", "total", "various",
+  "advt", "advertisement", "notice", "circular", "date", "dates", "schedule",
+  "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may",
+  "jun", "june", "jul", "july", "aug", "august", "sep", "sept", "september",
+  "oct", "october", "nov", "november", "dec", "december", "2024", "2025", "2026",
+  "2027", "2028", "2029", "2030", "exam", "examination", "all", "india",
+]);
+
+function stripPublisherSuffix(rawTitle: string, isGoogleNews: boolean): string {
+  let cleaned = rawTitle
+    .replace(/\s*[-|]\s*(Sarkari Result|Sarkari Naukri|Fresherslive|Employment News|Govt Jobs|Naukri Uday|Job Alert|Jagran Josh|Careers360|Adda247|Adda 247|PW|Physics Wallah|Shiksha\.com|Shiksha|India Today|Hindustan Times|Times of India|TOI|NDTV|News18|Amar Ujala|Dainik Bhaskar|Navbharat Times|Oneindia|Zee News|ABP Live|Patrika|LiveMint|Economic Times|The Hindu|Indian Express|Firstpost|Testbook|Free Job Alert|FreeJobAlert|Sarkari Exam|SarkariExam|Result Bharat|Technosports(?: Media Group)?|Moneycontrol|Business Standard|Deccan Herald|India\.com|DNA India|Tribune|Telegraph|Statesman|Times Now|NewsX|Republic|Outlook|Scroll|Live Hindustan|Dainik Jagran|Prabhat Khabar|Rajasthan Patrika|Punjab Kesari)[^-|]*$/i, "")
+    .replace(/\s*\|\s*[^|]{3,60}$/, "")
+    .trim();
+
+  // Google News RSS titles append " - <Publisher>" at the very end
+  if (isGoogleNews) {
+    const suffixMatch = cleaned.match(/^(.*)\s+-\s+([^|-]{2,60})$/);
+    if (suffixMatch) {
+      const head = suffixMatch[1].trim();
+      const tail = suffixMatch[2].trim();
+      const isExamSegment = /^(part|phase|tier|cbt|paper|stage|group|shift|round|level|set|advt|cen|notification|apply|online|result|admit|exam|answer|merit|20\d{2})/i.test(tail);
+      if (head.length >= 15 && !isExamSegment) {
+        cleaned = head;
+      }
+    }
+  }
+
+  return cleaned
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .trim();
+}
+
+function getCoreTitleTokens(title: string): string[] {
+  const normalized = (title || "")
+    .toLowerCase()
+    .replace(/\bundergraduate\b/g, "ug")
+    .replace(/\bpostgraduate\b/g, "pg")
+    .replace(/\bsub[\s-]?inspector\b/g, "si")
+    .replace(/\b(?:rs\.?|₹)\s*[\d,]+\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+  const tokens = normalized.split(/\s+/).filter((tok) => {
+    if (!tok) return false;
+    if (DEDUPE_STOP_WORDS.has(tok)) return false;
+    if (/^\d+$/.test(tok)) return false; // drop vacancy counts & day numbers
+    return tok.length >= 2;
+  });
+
+  return Array.from(new Set(tokens));
+}
+
+function getStageMarker(title: string): string {
+  const s = (title || "").toLowerCase();
+  const parts: string[] = [];
+  const cbt = s.match(/\bcbt\s*[-–]?\s*([1-9])\b/);
+  if (cbt) parts.push(`cbt${cbt[1]}`);
+  const tier = s.match(/\btier\s*[-–]?\s*([1-9])\b/);
+  if (tier) parts.push(`tier${tier[1]}`);
+  const paper = s.match(/\bpaper\s*[-–]?\s*([1-9])\b/);
+  if (paper) parts.push(`paper${paper[1]}`);
+  const phase = s.match(/\bphase\s*[-–]?\s*([1-9]|i{1,3}|iv|v)\b/);
+  if (phase) parts.push(`phase${phase[1]}`);
+  if (/\bprelims?\b|\bpreliminary\b/.test(s)) parts.push("prelims");
+  if (/\bmains\b/.test(s)) parts.push("mains");
+  if (/\bfinal\b/.test(s)) parts.push("final");
+  return parts.sort().join("_");
+}
+
+function findNearDuplicateNotice(
+  parsed: { title: string; organization: string; type: string },
+  candidates: any[]
+): any | null {
+  const targetTokens = getCoreTitleTokens(parsed.title);
+  if (targetTokens.length < 3) return null;
+  const targetSet = new Set(targetTokens);
+  const targetStage = getStageMarker(parsed.title);
+
+  for (const row of candidates) {
+    if (!row || !row.title) continue;
+    if (row.type && parsed.type && row.type !== parsed.type) continue;
+
+    // If both specify a distinct stage (e.g., CBT 1 vs CBT 2), keep separate
+    const rowStage = getStageMarker(row.title);
+    if (targetStage && rowStage && targetStage !== rowStage) continue;
+
+    const rowTokens = getCoreTitleTokens(row.title);
+    if (rowTokens.length < 3) continue;
+
+    let intersection = 0;
+    for (const tok of rowTokens) {
+      if (targetSet.has(tok)) intersection++;
+    }
+    if (intersection < 3) continue;
+
+    const union = new Set([...targetTokens, ...rowTokens]).size;
+    const jaccard = intersection / union;
+    const minLen = Math.min(targetTokens.length, rowTokens.length);
+    const containment = intersection / minLen;
+
+    if (jaccard >= 0.62 || (minLen >= 4 && containment >= 0.85)) {
+      return row;
+    }
+  }
+  return null;
+}
+
+function getRunDedupeKey(rawTitle: string, isGoogleNews: boolean): string {
+  const cleaned = stripPublisherSuffix(rawTitle, isGoogleNews);
+  const core = getCoreTitleTokens(cleaned);
+  if (core.length >= 3) {
+    const stage = getStageMarker(cleaned);
+    return `${core.slice().sort().join("_")}__${stage}`;
+  }
+  return cleaned.toLowerCase().slice(0, 35);
+}
+
 // ─── QUICK PARSE NOTICE WITH SOURCE TRACKING & OFFICIAL ISOLATION ──────────
 function quickParseNotice(
   raw: { title: string; link: string; pubDate: string; description: string },
@@ -630,21 +758,17 @@ function quickParseNotice(
   const yearMatch = t.match(/20(2[4-9]|3\d)/);
   const year = yearMatch ? yearMatch[0] : "2026";
 
-  // 5. Clean Title (Aggregator footprints completely removed)
-  const cleanTitle = t
-    .replace(/\s*[-|]\s*(Sarkari Result|Sarkari Naukri|Fresherslive|Employment News|Govt Jobs|Naukri Uday|Job Alert|Jagran Josh|Careers360|Adda247|Adda 247|PW|Physics Wallah|Shiksha\.com|Shiksha|India Today|Hindustan Times|Times of India|TOI|NDTV|News18|Amar Ujala|Dainik Bhaskar|Navbharat Times|Oneindia|Zee News|ABP Live|Patrika|LiveMint|Economic Times|The Hindu|Indian Express|Firstpost)[^-|]*$/i, "")
-    .replace(/\s*\|\s*[^|]{5,50}$/, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .trim();
+  // 5. Clean Title (Aggregator & news-outlet footprints completely removed)
+  const isGoogleNews = source.url.includes("news.google.com");
+  const cleanTitle = stripPublisherSuffix(t, isGoogleNews);
 
-  // 6. Slug & Short Title
+  // 6. Slug & Short Title (strip trailing hyphen after truncation)
   const slug = cleanTitle
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80);
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
 
   const short_title = cleanTitle.length > 55 ? cleanTitle.slice(0, 55).trim() + "…" : cleanTitle;
 
@@ -1080,16 +1204,33 @@ export async function GET(request: Request) {
     const totalItemsFetched = perSourceItems.reduce((acc, curr) => acc + curr.length, 0) + directSarkariItems.length;
 
     // 3. Load Existing Database Rows for Cross-Source Deduplication
-    const { data: existingRows } = await supabase
-      .from("gov_notifications")
-      .select("id, slug, title, fingerprint, important_dates, badge_status, type, organization, verification_status, sources_tracked, official_pdf_url, apply_url, vacancies, qualification");
+    // Paginate with .range() to bypass Supabase/PostgREST's 1,000-row default cap
+    const existingRows: any[] = [];
+    const EXISTING_PAGE_SIZE = 1000;
+    for (let page = 0; page < 5; page++) {
+      const from = page * EXISTING_PAGE_SIZE;
+      const to = from + EXISTING_PAGE_SIZE - 1;
+      const { data: batch } = await supabase
+        .from("gov_notifications")
+        .select("id, slug, title, fingerprint, important_dates, badge_status, type, organization, verification_status, sources_tracked, official_pdf_url, apply_url, vacancies, qualification")
+        .range(from, to);
+      if (!batch || batch.length === 0) break;
+      existingRows.push(...batch);
+      if (batch.length < EXISTING_PAGE_SIZE) break;
+    }
 
     const existingByFingerprint = new Map<string, any>();
     const existingBySlug = new Map<string, any>();
+    const existingByOrg = new Map<string, any[]>();
 
-    for (const row of existingRows || []) {
+    for (const row of existingRows) {
       if (row.fingerprint) existingByFingerprint.set(row.fingerprint, row);
       if (row.slug) existingBySlug.set(row.slug, row);
+      if (row.organization) {
+        const list = existingByOrg.get(row.organization) || [];
+        list.push(row);
+        existingByOrg.set(row.organization, list);
+      }
     }
 
     // 4. Item Selection (Direct Sarkari Result first, then round-robin discovery)
@@ -1100,7 +1241,7 @@ export async function GET(request: Request) {
 
     // Top Priority: Ingest direct live Sarkari Result items first
     for (const item of directSarkariItems) {
-      const dedupeKey = item.title.toLowerCase().slice(0, 35);
+      const dedupeKey = getRunDedupeKey(item.title, item.source.url.includes("news.google.com"));
       if (seenTitlesThisRun.has(dedupeKey)) continue;
       seenTitlesThisRun.add(dedupeKey);
       toProcess.push(item);
@@ -1112,7 +1253,7 @@ export async function GET(request: Request) {
         if (toProcess.length >= MAX_PROCESS_TOTAL) break;
         if (count >= ITEMS_PER_FEED) break;
 
-        const dedupeKey = item.title.toLowerCase().slice(0, 35);
+        const dedupeKey = getRunDedupeKey(item.title, item.source.url.includes("news.google.com"));
         if (seenTitlesThisRun.has(dedupeKey)) continue;
         seenTitlesThisRun.add(dedupeKey);
 
@@ -1267,8 +1408,12 @@ export async function GET(request: Request) {
         verificationPending++;
       }
 
-      // Check existing by Fingerprint or Slug
-      const existingMatch = existingByFingerprint.get(parsed.fingerprint) || existingBySlug.get(parsed.slug);
+      // Check existing by Fingerprint, Slug, or Near-Duplicate Title within same Org & Type
+      const orgCandidates = existingByOrg.get(parsed.organization) || [];
+      const existingMatch =
+        existingByFingerprint.get(parsed.fingerprint) ||
+        existingBySlug.get(parsed.slug) ||
+        findNearDuplicateNotice(parsed, orgCandidates);
 
       // ─── CASE A: EXISTING RECRUITMENT MATCH FOUND -> STATE MACHINE CHECK ───
       if (existingMatch) {
@@ -1466,11 +1611,17 @@ export async function GET(request: Request) {
           newlyAdded.push(parsed.title);
           existingBySlug.set(slug, newRecord);
           existingByFingerprint.set(parsed.fingerprint, newRecord);
+          const list = existingByOrg.get(parsed.organization) || [];
+          list.push(newRecord);
+          existingByOrg.set(parsed.organization, list);
         }
       } else {
         newlyAdded.push(`[SIMULATED] ${parsed.title}`);
         existingBySlug.set(slug, newRecord);
         existingByFingerprint.set(parsed.fingerprint, newRecord);
+        const list = existingByOrg.get(parsed.organization) || [];
+        list.push(newRecord);
+        existingByOrg.set(parsed.organization, list);
       }
     }
 

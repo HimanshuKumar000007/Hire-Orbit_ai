@@ -43,12 +43,11 @@ module.exports = {
 
     return paths;
   },
-  // The dynamic gov notices sitemap (/gov-sitemap) is registered separately
+  // The dynamic gov notices sitemap (/gov-sitemap/sitemap.xml) is registered separately
   // in Next.js App Router via app/gov-sitemap/sitemap.ts
-  // It is auto-referenced by Next.js as a sub-sitemap at /gov-sitemap.xml
   robotsTxtOptions: {
     additionalSitemaps: [
-      'https://hireorbitai.in/gov-sitemap.xml',
+      'https://hireorbitai.in/gov-sitemap/sitemap.xml',
     ],
     policies: [
       {
