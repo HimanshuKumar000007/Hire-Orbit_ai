@@ -47,7 +47,7 @@ export function ReadingProgressStrip() {
       aria-hidden="true"
     >
       <div
-        className="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-400 transition-[width] duration-100"
+        className="h-full bg-gradient-to-r from-amber-500 via-emerald-600 to-teal-600 transition-[width] duration-100"
         style={{ width: `${progress}%` }}
       />
     </div>
@@ -78,16 +78,16 @@ export function OfficialPortalCopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition hover:bg-white/10 hover:border-emerald-400/40 cursor-pointer ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 hover:border-emerald-500 cursor-pointer ${className}`}
     >
       {copied ? (
         <>
-          <Check className="w-4 h-4 text-emerald-400" />
+          <Check className="w-4 h-4 text-emerald-600" />
           <span>कॉपी हो गया</span>
         </>
       ) : (
         <>
-          <Copy className="w-4 h-4 text-zinc-300" />
+          <Copy className="w-4 h-4 text-zinc-600" />
           <span>{label}</span>
         </>
       )}
@@ -120,7 +120,7 @@ export function ShareHindiPageButtons({ pageUrl, title }: { pageUrl: string; tit
         href={`https://wa.me/?text=${encodedText}%0A${encodedUrl}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 transition"
+        className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition"
       >
         <MessageCircle className="w-4 h-4" />
         WhatsApp पर साझा करें
@@ -129,7 +129,7 @@ export function ShareHindiPageButtons({ pageUrl, title }: { pageUrl: string; tit
         href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-xl bg-sky-500/15 border border-sky-500/35 px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-300 hover:bg-sky-500/25 transition"
+        className="inline-flex items-center gap-2 rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-800 hover:bg-sky-100 transition"
       >
         <Send className="w-4 h-4" />
         Telegram
@@ -138,7 +138,7 @@ export function ShareHindiPageButtons({ pageUrl, title }: { pageUrl: string; tit
         href={`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-semibold text-zinc-200 hover:bg-white/10 transition"
+        className="inline-flex items-center gap-2 rounded-xl bg-white border border-zinc-300 px-3.5 py-2 text-xs sm:text-sm font-semibold text-zinc-800 hover:bg-zinc-50 transition"
       >
         <Share2 className="w-4 h-4" />
         X / Twitter
@@ -146,11 +146,11 @@ export function ShareHindiPageButtons({ pageUrl, title }: { pageUrl: string; tit
       <button
         type="button"
         onClick={handleCopyLink}
-        className="inline-flex items-center gap-2 rounded-xl bg-white/5 border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-semibold text-zinc-200 hover:bg-white/10 transition cursor-pointer"
+        className="inline-flex items-center gap-2 rounded-xl bg-white border border-zinc-300 px-3.5 py-2 text-xs sm:text-sm font-semibold text-zinc-800 hover:bg-zinc-50 transition cursor-pointer"
       >
         {copied ? (
           <>
-            <Check className="w-4 h-4 text-emerald-400" />
+            <Check className="w-4 h-4 text-emerald-600" />
             कॉपी हुआ
           </>
         ) : (
@@ -260,14 +260,14 @@ export function EligibilitySelfChecker() {
   }, [answers, answeredCount, totalCount]);
 
   return (
-    <div className="rounded-3xl border border-emerald-500/25 bg-zinc-900/70 p-5 sm:p-8 shadow-xl">
+    <div className="rounded-3xl border border-emerald-200 bg-emerald-50/40 p-5 sm:p-8 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full mb-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-full mb-2">
             <ShieldCheck className="w-3.5 h-3.5" />
             इंटरैक्टिव त्वरित जांच
           </span>
-          <h3 className="text-xl sm:text-2xl font-bold text-white">
+          <h3 className="text-xl sm:text-2xl font-bold text-zinc-900">
             क्या आप सीएम कमल योजना के लिए पात्र हैं? (30 सेकंड में जांचें)
           </h3>
         </div>
@@ -275,7 +275,7 @@ export function EligibilitySelfChecker() {
           <button
             type="button"
             onClick={() => setAnswers({})}
-            className="inline-flex items-center gap-1.5 self-start sm:self-center text-xs font-semibold text-zinc-400 hover:text-white border border-white/10 rounded-lg px-3 py-1.5 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 self-start sm:self-center text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white border border-zinc-300 rounded-lg px-3 py-1.5 transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             रीसेट करें
@@ -289,14 +289,14 @@ export function EligibilitySelfChecker() {
           return (
             <div
               key={q.id}
-              className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1">
-                <p className="text-sm sm:text-base font-semibold text-zinc-100 leading-relaxed">
-                  <span className="text-emerald-400 mr-2">{idx + 1}.</span>
+                <p className="text-sm sm:text-base font-semibold text-zinc-900 leading-relaxed">
+                  <span className="text-emerald-700 mr-2">{idx + 1}.</span>
                   {q.labelHi}
                 </p>
-                <p className="text-xs text-zinc-400 leading-relaxed">{q.helperHi}</p>
+                <p className="text-xs text-zinc-600 leading-relaxed">{q.helperHi}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -304,8 +304,8 @@ export function EligibilitySelfChecker() {
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: "yes" }))}
                   className={`px-4 py-2 rounded-xl text-sm font-bold border transition cursor-pointer ${
                     val === "yes"
-                      ? "bg-emerald-500 text-zinc-950 border-emerald-400"
-                      : "bg-white/5 text-zinc-200 border-white/15 hover:bg-white/10"
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                      : "bg-zinc-50 text-zinc-800 border-zinc-300 hover:bg-zinc-100"
                   }`}
                 >
                   हाँ
@@ -315,8 +315,8 @@ export function EligibilitySelfChecker() {
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: "no" }))}
                   className={`px-4 py-2 rounded-xl text-sm font-bold border transition cursor-pointer ${
                     val === "no"
-                      ? "bg-amber-400 text-zinc-950 border-amber-300"
-                      : "bg-white/5 text-zinc-200 border-white/15 hover:bg-white/10"
+                      ? "bg-amber-500 text-white border-amber-500 shadow-sm"
+                      : "bg-zinc-50 text-zinc-800 border-zinc-300 hover:bg-zinc-100"
                   }`}
                 >
                   नहीं
@@ -330,34 +330,34 @@ export function EligibilitySelfChecker() {
       {/* Progress / Result Box */}
       <div className="mt-6">
         {!result ? (
-          <p className="text-xs sm:text-sm text-zinc-400 text-center py-3 rounded-xl bg-white/[0.03] border border-white/5">
+          <p className="text-xs sm:text-sm text-zinc-600 text-center py-3 rounded-xl bg-white border border-zinc-200">
             परिणाम देखने के लिए सभी {totalCount} प्रश्नों के उत्तर चुनें ({answeredCount}/{totalCount} चयनित)।
           </p>
         ) : (
           <div
             className={`rounded-2xl p-5 border ${
               result.type === "eligible"
-                ? "bg-emerald-500/10 border-emerald-500/40"
+                ? "bg-emerald-50 border-emerald-300"
                 : result.type === "almost"
-                ? "bg-amber-500/10 border-amber-500/40"
-                : "bg-red-500/10 border-red-500/40"
+                ? "bg-amber-50 border-amber-300"
+                : "bg-red-50 border-red-300"
             }`}
           >
             <div className="flex items-start gap-3">
               {result.type === "eligible" ? (
-                <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
               ) : result.type === "almost" ? (
-                <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
               ) : (
-                <XCircle className="w-6 h-6 text-red-400 shrink-0 mt-0.5" />
+                <XCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
               )}
               <div className="space-y-2 flex-1">
-                <h4 className="text-base sm:text-lg font-bold text-white">
+                <h4 className="text-base sm:text-lg font-bold text-zinc-900">
                   {result.title}
                 </h4>
-                <p className="text-sm text-zinc-200 leading-relaxed">{result.summary}</p>
+                <p className="text-sm text-zinc-700 leading-relaxed">{result.summary}</p>
                 {result.issues.length > 0 && (
-                  <ul className="list-disc pl-5 text-xs sm:text-sm text-zinc-200 space-y-1 pt-1">
+                  <ul className="list-disc pl-5 text-xs sm:text-sm text-zinc-800 space-y-1 pt-1">
                     {result.issues.map((issue) => (
                       <li key={issue}>{issue}</li>
                     ))}
@@ -368,12 +368,12 @@ export function EligibilitySelfChecker() {
                     href={SCHEME_META.officialPortalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-bold text-zinc-950 hover:bg-emerald-400 transition"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 transition shadow-sm"
                   >
                     आधिकारिक पोर्टल पर जाएं
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                  <span className="text-[11px] text-zinc-400">
+                  <span className="text-[11px] text-zinc-600">
                     *यह केवल मार्गदर्शक स्व-जांच है; अंतिम पात्रता निर्णय सरकारी सत्यापन के अधीन है।
                   </span>
                 </div>
@@ -416,8 +416,8 @@ export function SectorExplorer() {
               onClick={() => setActiveCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
                 activeCategory === cat.id
-                  ? "bg-emerald-500 text-zinc-950 border-emerald-400"
-                  : "bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10"
+                  ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                  : "bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-50 hover:border-emerald-400"
               }`}
             >
               {cat.labelHi}
@@ -434,13 +434,13 @@ export function SectorExplorer() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="व्यवसाय खोजें (जैसे सिलाई, डेयरी)..."
             aria-label="पात्र व्यवसाय क्षेत्र खोजें"
-            className="w-full rounded-xl bg-zinc-900 border border-white/15 pl-10 pr-4 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-400/60"
+            className="w-full rounded-xl bg-white border border-zinc-300 pl-10 pr-4 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 shadow-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
           />
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-6 text-center text-sm text-zinc-400">
+        <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center text-sm text-zinc-600">
           इस खोज के लिए कोई क्षेत्र नहीं मिला। कृपया अन्य शब्द आज़माएं या &ldquo;सभी 16 क्षेत्र&rdquo; चुनें।
         </div>
       ) : (
@@ -448,21 +448,21 @@ export function SectorExplorer() {
           {filtered.map((sector) => (
             <div
               key={sector.id}
-              className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4 hover:border-emerald-500/40 transition flex flex-col justify-between gap-2"
+              className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex flex-col justify-between gap-2"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
                     {sector.id}
                   </span>
                   <span className="text-[11px] text-zinc-500 font-medium truncate">
                     {sector.nameEn}
                   </span>
                 </div>
-                <h4 className="text-base font-bold text-white leading-snug mb-1.5">
+                <h4 className="text-base font-bold text-zinc-900 leading-snug mb-1.5">
                   {sector.nameHi}
                 </h4>
-                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
                   {sector.examplesHi}
                 </p>
               </div>

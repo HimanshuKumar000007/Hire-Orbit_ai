@@ -18,7 +18,8 @@ const navLinks = [
   { label: 'Contact', href: '/contact' },
 ];
 
-export function Navigation() {
+export function Navigation({ variant = 'dark' }: { variant?: 'dark' | 'light' } = {}) {
+  const isLight = variant === 'light';
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [session, setSession] = useState(null);
@@ -78,9 +79,13 @@ export function Navigation() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-zinc-950/80 backdrop-blur-xl border-b border-white/5'
-            : 'bg-transparent'
+          isLight
+            ? isScrolled
+              ? 'bg-white/95 backdrop-blur-xl border-b border-zinc-200 shadow-sm'
+              : 'bg-white border-b border-zinc-200/80'
+            : isScrolled
+              ? 'bg-zinc-950/80 backdrop-blur-xl border-b border-white/5'
+              : 'bg-transparent'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -96,8 +101,8 @@ export function Navigation() {
                 </div>
                 <div className="absolute inset-0 rounded-lg bg-emerald-500/30 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
-              <span className="text-lg font-bold text-white">
-                HireOrbit<span className="text-emerald-400">AI</span>
+              <span className={`text-lg font-bold ${isLight ? 'text-zinc-900' : 'text-white'}`}>
+                HireOrbit<span className={isLight ? 'text-emerald-600' : 'text-emerald-400'}>AI</span>
               </span>
             </Link>
 
@@ -107,7 +112,11 @@ export function Navigation() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="text-sm text-zinc-400 hover:text-white transition-colors relative group py-1"
+                  className={`text-sm transition-colors relative group py-1 ${
+                    isLight
+                      ? 'text-zinc-600 hover:text-zinc-950'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
                 >
                   {link.label}
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-emerald-500 group-hover:w-full transition-all duration-300" />
@@ -127,7 +136,11 @@ export function Navigation() {
                     <Button
                       variant="ghost"
                       onClick={handleSignOut}
-                      className="text-zinc-400 hover:text-white hover:bg-white/5"
+                      className={
+                        isLight
+                          ? 'text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100'
+                          : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                      }
                     >
                       <LogOut className="w-4 h-4 mr-2" />
                       Sign Out
@@ -138,7 +151,7 @@ export function Navigation() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.5 }}
                   >
-                    <Button asChild className="bg-emerald-500 hover:bg-emerald-400 text-white shadow-glow-sm hover:shadow-glow transition-all">
+                    <Button asChild className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all">
                       <Link href={hasResume ? "/dashboard" : "/onboarding"}>
                         {hasResume ? "Dashboard" : "Upload Resume"}
                         <ChevronRight className="w-4 h-4 ml-1" />
@@ -156,7 +169,11 @@ export function Navigation() {
                     <Button
                       asChild
                       variant="ghost"
-                      className="text-zinc-400 hover:text-white hover:bg-white/5"
+                      className={
+                        isLight
+                          ? 'text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100'
+                          : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                      }
                     >
                       <Link href="/login">Sign In</Link>
                     </Button>
@@ -180,7 +197,10 @@ export function Navigation() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-zinc-400 hover:text-white"
+              className={`lg:hidden p-2 ${
+                isLight ? 'text-zinc-700 hover:text-zinc-950' : 'text-zinc-400 hover:text-white'
+              }`}
+              aria-label="Toggle Menu"
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -197,20 +217,34 @@ export function Navigation() {
             exit={{ opacity: 0, y: -20 }}
             className="fixed inset-x-0 top-16 z-40 lg:hidden"
           >
-            <div className="bg-zinc-950/95 backdrop-blur-xl border-b border-white/5 p-4">
+            <div
+              className={`backdrop-blur-xl border-b p-4 ${
+                isLight
+                  ? 'bg-white/95 border-zinc-200 shadow-lg'
+                  : 'bg-zinc-950/95 border-white/5'
+              }`}
+            >
               <nav className="space-y-2">
                 {navLinks.map((link) => (
                   <Link
                     key={link.label}
                     href={link.href}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block px-4 py-3 text-zinc-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                    className={`block px-4 py-3 rounded-lg transition-colors text-sm font-medium ${
+                      isLight
+                        ? 'text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100'
+                        : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                    }`}
                   >
                     {link.label}
                   </Link>
                 ))}
               </nav>
-              <div className="mt-4 pt-4 border-t border-white/5 space-y-2">
+              <div
+                className={`mt-4 pt-4 border-t space-y-2 ${
+                  isLight ? 'border-zinc-200' : 'border-white/5'
+                }`}
+              >
                 {session ? (
                   <>
                     <Button
@@ -219,12 +253,16 @@ export function Navigation() {
                         handleSignOut();
                         setIsMobileMenuOpen(false);
                       }}
-                      className="w-full bg-white/5 border-white/10 text-zinc-300"
+                      className={
+                        isLight
+                          ? 'w-full bg-white border-zinc-300 text-zinc-800 hover:bg-zinc-50'
+                          : 'w-full bg-white/5 border-white/10 text-zinc-300'
+                      }
                     >
                       <LogOut className="w-4 h-4 mr-2" />
                       Sign Out
                     </Button>
-                    <Button asChild className="w-full bg-emerald-500 hover:bg-emerald-400 text-white">
+                    <Button asChild className="w-full bg-emerald-600 hover:bg-emerald-500 text-white">
                       <Link href={hasResume ? "/dashboard" : "/onboarding"} onClick={() => setIsMobileMenuOpen(false)}>
                         {hasResume ? "Dashboard" : "Upload Resume"}
                       </Link>
@@ -235,11 +273,15 @@ export function Navigation() {
                     <Button
                       asChild
                       variant="outline"
-                      className="w-full bg-white/5 border-white/10 text-zinc-300"
+                      className={
+                        isLight
+                          ? 'w-full bg-white border-zinc-300 text-zinc-800 hover:bg-zinc-50'
+                          : 'w-full bg-white/5 border-white/10 text-zinc-300'
+                      }
                     >
                       <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>Sign In</Link>
                     </Button>
-                    <Button asChild className="w-full bg-emerald-500 hover:bg-emerald-400 text-white">
+                    <Button asChild className="w-full bg-emerald-600 hover:bg-emerald-500 text-white">
                       <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)}>Get Started Free</Link>
                     </Button>
                   </>
